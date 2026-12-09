@@ -98,7 +98,11 @@ if (!isset($_SESSION['user']) || $_SESSION['role'] != 'User') {
     </li>
 
 
+<li>
 
+<a href="view_documentation.php">View Event Documentation</a>
+
+</li>
 
     <li>
 

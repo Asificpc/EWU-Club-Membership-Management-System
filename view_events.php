@@ -2,6 +2,9 @@
 
 session_start();
 
+
+
+
 if (!isset($_SESSION['user'])) {
 
     header("Location: login.php");
@@ -10,13 +13,33 @@ if (!isset($_SESSION['user'])) {
 
 }
 
+
+
+
 include 'db_conn.php';
+
+
+
+
+$isAdmin = (
+
+    isset($_SESSION['role']) &&
+
+    strtolower($_SESSION['role']) === 'admin'
+
+);
+
+
+
 
 $sql = "SELECT * FROM Event";
 
 $result = $conn->query($sql);
 
 ?>
+
+
+
 
 <!DOCTYPE html>
 
@@ -30,7 +53,13 @@ $result = $conn->query($sql);
 
 <body>
 
+
+
+
 <h2>Event List</h2>
+
+
+
 
 <table border="1" cellpadding="10">
 
@@ -48,73 +77,106 @@ $result = $conn->query($sql);
 
         <th>Description</th>
 
-        <th>Action</th>
+
+
+
+        <?php if ($isAdmin) { ?>
+
+            <th>Action</th>
+
+        <?php } ?>
 
     </tr>
 
-<?php
 
-if ($result->num_rows > 0) {
 
-    while($row = $result->fetch_assoc()) {
 
-        echo "<tr>
+    <?php
 
-                <td>".$row['event_id']."</td>
+    if ($result && $result->num_rows > 0) {
 
-                <td>".$row['club_id']."</td>
+        while ($row = $result->fetch_assoc()) {
 
-                <td>".$row['event_name']."</td>
+            echo "<tr>
 
-                <td>".$row['event_date']."</td>
+                    <td>" . htmlspecialchars($row['event_id']) . "</td>
 
-                <td>".$row['venue']."</td>
+                    <td>" . htmlspecialchars($row['club_id']) . "</td>
 
-                <td>".$row['description']."</td>
+                    <td>" . htmlspecialchars($row['event_name']) . "</td>
 
-                <td>
+                    <td>" . htmlspecialchars($row['event_date']) . "</td>
 
-                    <a href='edit_event.php?id=".$row['event_id']."'>Edit</a>
+                    <td>" . htmlspecialchars($row['venue']) . "</td>
 
-                    |
+                    <td>" . htmlspecialchars($row['description']) . "</td>";
 
-                    <a href='delete_event.php?id=".$row['event_id']."'
 
-                       onclick=\"return confirm('Are you sure you want to delete this event?');\">
 
-                       Delete
 
-                    </a>
+            if ($isAdmin) {
 
-                </td>
+                echo "<td>
 
-              </tr>";
+                        <a href='edit_event.php?id=" .
+
+                        urlencode($row['event_id']) . "'>Edit</a>
+
+                        |
+
+                        <a href='delete_event.php?id=" .
+
+                        urlencode($row['event_id']) . "'
+
+                        onclick=\"return confirm('Are you sure you want to delete this event?');\">
+
+                        Delete</a>
+
+                      </td>";
+
+            }
+
+
+
+
+            echo "</tr>";
+
+        }
+
+    } else {
+
+        $colspan = $isAdmin ? 7 : 6;
+
+        echo "<tr><td colspan='$colspan'>No Events Found</td></tr>";
 
     }
 
-
-} else {
-
-
-    echo "<tr>
-
-            <td colspan='7'>No Events Found</td>
-
-          </tr>";
-
-}
-
-?>
-
+    ?>
 
 </table>
+
+
+
 
 <br><br>
 
 
+
+
+<?php if ($isAdmin) { ?>
+
 <a href="add_event.php">Add Event</a> |
 
+<a href="view_documentation.php">Event Documentation</a>
+
+<?php } ?>
+
+
+
 <a href="logout.php">Logout</a>
+
+
+
 
 </body>
 
